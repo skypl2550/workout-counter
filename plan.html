@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เลือกท่าออกกำลังกาย</title>
+<style>
+  body{font-family:system-ui;max-width:600px;margin:auto;padding:16px;background:#f4f6f8;color:#222}
+  section{background:white;padding:16px;margin:12px 0;border-radius:12px}
+  button,select{padding:12px;margin-top:8px;font-size:16px}
+  button{width:100%;background:#1769ff;color:white;border:0;border-radius:8px}
+  label{display:inline-block;margin:8px}
+  img{width:90px;height:90px;object-fit:cover;border-radius:8px;margin:5px}
+  .item{padding:10px;background:#eef5ff;margin:8px 0;border-radius:8px}
+</style>
+
+<h1>วางแผนออกกำลังกาย</h1>
+
+<section>
+  <label>สถานที่
+    <select id="place">
+      <option>บ้าน</option><option>ฟิตเนส</option>
+    </select>
+  </label>
+  <p>เลือกรูปอุปกรณ์จากมือถือ (ถ้ามี)</p>
+  <input id="photos" type="file" accept="image/*" multiple>
+  <div id="gallery"></div>
+</section>
+
+<section>
+  <b>เลือกอุปกรณ์ที่มี</b><br>
+  <label><input type="checkbox" name="gear" value="ซิตอัป"> อุปกรณ์ซิตอัป</label>
+  <label><input type="checkbox" name="gear" value="สปริง"> อุปกรณ์สปริง</label>
+  <label><input type="checkbox" name="gear" value="เสื่อ"> เสื่อ</label>
+  <label><input type="checkbox" name="gear" value="ดัมเบล"> ดัมเบล</label>
+  <label><input type="checkbox" name="gear" value="ไม่ใช้อุปกรณ์"> ไม่ใช้อุปกรณ์</label>
+</section>
+
+<section>
+  <b>เลือกส่วนที่อยากฝึก</b><br>
+  <label><input type="checkbox" name="body" value="อก"> อก</label>
+  <label><input type="checkbox" name="body" value="แขน"> แขน</label>
+  <label><input type="checkbox" name="body" value="หน้าท้อง"> หน้าท้อง</label>
+  <label><input type="checkbox" name="body" value="ขาและก้น"> ขาและก้น</label>
+  <button onclick="suggest()">แนะนำท่า</button>
+  <div id="result"></div>
+</section>
+
+<script>
+const moves = [
+  ["ซิตอัป","หน้าท้อง","ซิตอัปด้วยอุปกรณ์","หน้าท้อง"],
+  ["สปริง","อก","บีบอุปกรณ์สปริง","อกและแขน"],
+  ["สปริง","แขน","งอแขนต้านแรงสปริง","แขน"],
+  ["เสื่อ","หน้าท้อง","แพลงก์บนเสื่อ","หน้าท้อง"],
+  ["เสื่อ","ขาและก้น","กลูตบริดจ์บนเสื่อ","ก้นและต้นขา"],
+  ["ดัมเบล","อก","ดัมเบลฟลอร์เพรส","อกและแขน"],
+  ["ดัมเบล","แขน","ดัมเบลเคิร์ล","หน้าแขน"],
+  ["ดัมเบล","ขาและก้น","ดัมเบลสควอต","ขาและก้น"],
+  ["ไม่ใช้อุปกรณ์","อก","วิดพื้น","อกและแขน"],
+  ["ไม่ใช้อุปกรณ์","หน้าท้อง","แพลงก์","หน้าท้อง"],
+  ["ไม่ใช้อุปกรณ์","ขาและก้น","สควอตน้ำหนักตัว","ขาและก้น"]
+];
+
+document.querySelector("#photos").onchange = e => {
+  const gallery = document.querySelector("#gallery");
+  gallery.replaceChildren();
+  [...e.target.files].forEach(file => {
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    img.alt = file.name;
+    gallery.append(img);
+  });
+};
+
+function suggest() {
+  const gear = [...document.querySelectorAll('[name="gear"]:checked')].map(x => x.value);
+  const body = [...document.querySelectorAll('[name="body"]:checked')].map(x => x.value);
+  const result = document.querySelector("#result");
+  result.replaceChildren();
+
+  if (!gear.length || !body.length) {
+    result.textContent = "เลือกอุปกรณ์และส่วนที่อยากฝึกก่อนครับ";
+    return;
+  }
+
+  const found = moves.filter(x => gear.includes(x[0]) && body.includes(x[1]));
+  if (!found.length) {
+    result.textContent = "ยังไม่มีท่าที่ตรงกับตัวเลือก ลองเลือกอุปกรณ์หรือส่วนอื่นเพิ่มครับ";
+    return;
+  }
+
+  const title = document.createElement("p");
+  title.textContent = "เลือกติ๊กท่าที่อยากเล่น:";
+  result.append(title);
+
+  found.forEach(x => {
+    const row = document.createElement("div");
+    row.className = "item";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    row.append(check, document.createTextNode(` ${x[2]} — ใช้กล้ามเนื้อ${x[3]}`));
+    result.append(row);
+  });
+}
+</script>
