@@ -1,0 +1,182 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  color: #202833;
+  background: #f3f5f8;
+  font-family: system-ui, sans-serif;
+}
+
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.7rem;
+}
+
+.panel {
+  margin: 14px 0;
+  padding: 18px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px #1720330d;
+}
+
+select,
+input,
+button {
+  font: inherit;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd3dd;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.equipment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+}
+
+.gear-card {
+  overflow: hidden;
+  padding: 9px;
+  border: 2px solid #e1e5eb;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.gear-card:has(input:checked) {
+  border-color: #1769ff;
+  background: #eef5ff;
+}
+
+.gear-picture {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: #f3f4f6;
+  background-image: url("assets/home-equipment.jpg");
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+}
+
+.gear-icon {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 8px;
+  place-items: center;
+  border-radius: 8px;
+  background: #f3f4f6;
+  font-size: 52px;
+}
+
+.target-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.target-list label {
+  padding: 9px 12px;
+  border-radius: 20px;
+  background: #f0f3f7;
+}
+
+button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #1769ff;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(.95);
+}
+
+button.secondary {
+  color: #1e293b;
+  background: #e7edf5;
+}
+
+button.danger {
+  background: #bd2e37;
+}
+
+.exercise-card {
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 11px;
+  background: #eef5ff;
+}
+
+.exercise-card p {
+  margin: 6px 0;
+}
+
+.exercise-card a {
+  display: inline-block;
+  margin-top: 8px;
+  color: #075dcc;
+}
+
+.weight-label input {
+  display: block;
+  width: 130px;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid #ccd3dd;
+  border-radius: 8px;
+}
+
+#cameraVideo {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  min-height: 180px;
+  margin: 12px auto;
+  border-radius: 12px;
+  background: #111827;
+  transform: scaleX(-1);
+}
+
+.counter-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 4px 14px;
+}
+
+.counter-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.counter-buttons button {
+  margin-top: 4px;
+}
+
+.muted {
+  color: #596575;
+  line-height: 1.5;
+}
+
+[hidden] {
+  display: none !important;
+}
