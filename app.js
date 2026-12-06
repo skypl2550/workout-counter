@@ -1,5 +1,3 @@
-import { initCounter } from "./counter.js";
-
 const equipmentByPlace = {
   home: [
     { id: "situp", name: "อุปกรณ์ซิตอัป", icon: "🏋️" },
@@ -15,14 +13,13 @@ const equipmentByPlace = {
     { id: "treadmill", name: "ลู่วิ่ง", icon: "🏃" },
     { id: "stepper", name: "สเต็ปเปอร์", icon: "🦵" },
     { id: "bench", name: "ม้านั่งออกกำลังกาย", icon: "🪑" },
-    { id: "barbell", name: "บาร์เบลและแผ่นน้ำหนัก", icon: "🏋️" },
+    { id: "barbell", name: "บาร์เบล", icon: "🏋️" },
     { id: "kettlebell", name: "เคตเทิลเบล", icon: "🏋️" },
     { id: "body", name: "ไม่ใช้อุปกรณ์", icon: "🤸" }
   ],
-
   gym: [
     { id: "dumbbell", name: "ดัมเบล", icon: "🏋️" },
-    { id: "barbell", name: "บาร์เบลและแผ่นน้ำหนัก", icon: "🏋️" },
+    { id: "barbell", name: "บาร์เบล", icon: "🏋️" },
     { id: "bench", name: "ม้านั่งออกกำลังกาย", icon: "🪑" },
     { id: "cable", name: "เครื่องเคเบิล", icon: "🔩" },
     { id: "lat", name: "เครื่องดึงหลัง", icon: "💪" },
@@ -39,63 +36,39 @@ const equipmentByPlace = {
   ]
 };
 
-// mode: "reps" คือเน้นนับครั้ง, "time" คือจับเวลา
-// counter: ประเภทมุมข้อต่อที่ใช้ช่วยตรวจจับจำนวนครั้งจากกล้อง
 const exercises = [
   { gear:"situp", name:"ซิตอัปกับอุปกรณ์", target:"หน้าท้อง", muscles:"หน้าท้อง", mode:"reps", counter:"hip" },
-  { gear:"situp", name:"ยกเข่าเข้าหาลำตัว", target:"หน้าท้อง", muscles:"หน้าท้องและสะโพก", mode:"reps", counter:"hip" },
-
-  { gear:"battle", name:"แกว่ง Battle rope", target:"แขน", muscles:"ไหล่ แขน และแกนกลางลำตัว", mode:"time" },
-  { gear:"battle", name:"สควอตพร้อมแกว่งเชือก", target:"ขา", muscles:"ขา ก้น และไหล่", mode:"reps", counter:"knee" },
-
-  { gear:"mat", name:"แพลงก์บนเสื่อ", target:"หน้าท้อง", muscles:"หน้าท้องและแกนกลางลำตัว", mode:"time" },
+  { gear:"battle", name:"แกว่ง Battle rope", target:"แขน", muscles:"ไหล่และแขน", mode:"time" },
+  { gear:"battle", name:"สควอตพร้อมแกว่งเชือก", target:"ขา", muscles:"ขาและก้น", mode:"reps", counter:"knee" },
+  { gear:"mat", name:"แพลงก์บนเสื่อ", target:"หน้าท้อง", muscles:"แกนกลางลำตัว", mode:"time" },
   { gear:"mat", name:"กลูตบริดจ์บนเสื่อ", target:"ก้น", muscles:"ก้นและต้นขาด้านหลัง", mode:"reps", counter:"hip" },
-  { gear:"mat", name:"ยกขานอนตะแคง", target:"ขา", muscles:"ต้นขาด้านข้าง", mode:"reps", counter:"knee" },
-
   { gear:"dumbbell", name:"ดัมเบลฟลอร์เพรส", target:"อก", muscles:"อกและแขนหลัง", mode:"reps", counter:"elbow" },
   { gear:"dumbbell", name:"ดัมเบลโรว์", target:"หลัง", muscles:"หลังส่วนบน", mode:"reps", counter:"elbow" },
   { gear:"dumbbell", name:"ดัมเบลโอเวอร์เฮดเพรส", target:"ไหล่", muscles:"ไหล่", mode:"reps", counter:"elbow" },
   { gear:"dumbbell", name:"ดัมเบลเคิร์ล", target:"แขน", muscles:"หน้าแขน", mode:"reps", counter:"elbow" },
   { gear:"dumbbell", name:"ดัมเบลสควอต", target:"ขา", muscles:"ต้นขาและก้น", mode:"reps", counter:"knee" },
-  { gear:"dumbbell", name:"ดัมเบลฮิปทรัสต์", target:"ก้น", muscles:"ก้นและต้นขาด้านหลัง", mode:"reps", counter:"hip" },
-
   { gear:"band", name:"ยางยืดดันอก", target:"อก", muscles:"อกและแขนหลัง", mode:"reps", counter:"elbow" },
-  { gear:"band", name:"ยางยืดโรว์", target:"หลัง", muscles:"หลังและปีก", mode:"reps", counter:"elbow" },
+  { gear:"band", name:"ยางยืดโรว์", target:"หลัง", muscles:"หลัง", mode:"reps", counter:"elbow" },
   { gear:"band", name:"ยางยืดเคิร์ล", target:"แขน", muscles:"หน้าแขน", mode:"reps", counter:"elbow" },
-  { gear:"band", name:"สควอตใช้ยางยืด", target:"ขา", muscles:"ต้นขาและก้น", mode:"reps", counter:"knee" },
-
   { gear:"jump", name:"กระโดดเชือก", target:"ขา", muscles:"น่องและต้นขา", mode:"time" },
-  { gear:"abroller", name:"กลิ้งลูกกลิ้งหน้าท้อง", target:"หน้าท้อง", muscles:"หน้าท้องและแกนกลางลำตัว", mode:"reps", counter:"elbow" },
+  { gear:"abroller", name:"กลิ้งลูกกลิ้งหน้าท้อง", target:"หน้าท้อง", muscles:"หน้าท้อง", mode:"reps", counter:"elbow" },
   { gear:"pullup", name:"ดึงข้อหรือโหนบาร์", target:"หลัง", muscles:"หลังและแขน", mode:"reps", counter:"elbow" },
-
   { gear:"ball", name:"ครันช์บนลูกบอล", target:"หน้าท้อง", muscles:"หน้าท้อง", mode:"reps", counter:"hip" },
-  { gear:"ball", name:"กลูตบริดจ์วางเท้าบนลูกบอล", target:"ก้น", muscles:"ก้นและต้นขาด้านหลัง", mode:"reps", counter:"hip" },
-
   { gear:"bike", name:"ปั่นจักรยานอยู่กับที่", target:"ขา", muscles:"ต้นขาและน่อง", mode:"time" },
   { gear:"treadmill", name:"เดินหรือวิ่งบนลู่วิ่ง", target:"ขา", muscles:"ขาและก้น", mode:"time" },
   { gear:"stepper", name:"ก้าวขึ้นสเต็ปเปอร์", target:"ขา", muscles:"ต้นขาและก้น", mode:"time" },
-
   { gear:"bench", name:"ดัมเบลเบนช์เพรส", target:"อก", muscles:"อกและแขนหลัง", mode:"reps", counter:"elbow" },
-  { gear:"bench", name:"ฮิปทรัสต์พิงม้านั่ง", target:"ก้น", muscles:"ก้นและต้นขาด้านหลัง", mode:"reps", counter:"hip" },
   { gear:"barbell", name:"บาร์เบลสควอต", target:"ขา", muscles:"ต้นขาและก้น", mode:"reps", counter:"knee" },
-  { gear:"barbell", name:"บาร์เบลโรว์", target:"หลัง", muscles:"หลังส่วนบน", mode:"reps", counter:"elbow" },
   { gear:"kettlebell", name:"เคตเทิลเบลสควอต", target:"ขา", muscles:"ต้นขาและก้น", mode:"reps", counter:"knee" },
-  { gear:"kettlebell", name:"เคตเทิลเบลโรว์", target:"หลัง", muscles:"หลังส่วนบน", mode:"reps", counter:"elbow" },
-
+  { gear:"cable", name:"เคเบิลโรว์", target:"หลัง", muscles:"หลัง", mode:"reps", counter:"elbow" },
   { gear:"cable", name:"เคเบิลเคิร์ล", target:"แขน", muscles:"หน้าแขน", mode:"reps", counter:"elbow" },
-  { gear:"cable", name:"เคเบิลโรว์", target:"หลัง", muscles:"หลังและปีก", mode:"reps", counter:"elbow" },
-  { gear:"cable", name:"เคเบิลฟลาย", target:"อก", muscles:"หน้าอก", mode:"reps", counter:"elbow" },
   { gear:"lat", name:"Lat pulldown", target:"หลัง", muscles:"หลังและปีก", mode:"reps", counter:"elbow" },
-  { gear:"chest", name:"เครื่องดันอก", target:"อก", muscles:"หน้าอกและแขนหลัง", mode:"reps", counter:"elbow" },
+  { gear:"chest", name:"เครื่องดันอก", target:"อก", muscles:"อกและแขนหลัง", mode:"reps", counter:"elbow" },
   { gear:"legpress", name:"เลกเพรส", target:"ขา", muscles:"ต้นขาและก้น", mode:"reps", counter:"knee" },
-  { gear:"legpress", name:"เลกเพรสวางเท้าสูง", target:"ก้น", muscles:"ก้นและต้นขาด้านหลัง", mode:"reps", counter:"knee" },
   { gear:"legcurl", name:"เลกเคิร์ล", target:"ขา", muscles:"ต้นขาด้านหลัง", mode:"reps", counter:"knee" },
   { gear:"smith", name:"สมิทแมชชีนสควอต", target:"ขา", muscles:"ต้นขาและก้น", mode:"reps", counter:"knee" },
-  { gear:"smith", name:"สมิทแมชชีนเบนช์เพรส", target:"อก", muscles:"หน้าอกและแขนหลัง", mode:"reps", counter:"elbow" },
-
   { gear:"body", name:"วิดพื้น", target:"อก", muscles:"อก ไหล่ และแขนหลัง", mode:"reps", counter:"elbow" },
-  { gear:"body", name:"ซูเปอร์แมน", target:"หลัง", muscles:"หลังและก้น", mode:"reps", counter:"hip" },
-  { gear:"body", name:"แพลงก์", target:"หน้าท้อง", muscles:"หน้าท้องและแกนกลางลำตัว", mode:"time" },
+  { gear:"body", name:"แพลงก์", target:"หน้าท้อง", muscles:"แกนกลางลำตัว", mode:"time" },
   { gear:"body", name:"กลูตบริดจ์", target:"ก้น", muscles:"ก้นและต้นขาด้านหลัง", mode:"reps", counter:"hip" },
   { gear:"body", name:"สควอตน้ำหนักตัว", target:"ขา", muscles:"ต้นขาและก้น", mode:"reps", counter:"knee" }
 ];
@@ -103,11 +76,12 @@ const exercises = [
 const placeSelect = document.querySelector("#place");
 const equipmentBox = document.querySelector("#equipment");
 const results = document.querySelector("#results");
-const counter = initCounter();
+
+let counterInstance = null;
+let counterLoading = null;
 
 function renderEquipment() {
   equipmentBox.replaceChildren();
-  results.textContent = "เลือกอุปกรณ์ ส่วนที่อยากฝึก และระดับความยาก แล้วกด “แนะนำท่า”";
 
   for (const item of equipmentByPlace[placeSelect.value]) {
     const card = document.createElement("label");
@@ -132,11 +106,32 @@ function renderEquipment() {
     card.append(icon, checkbox, name);
     equipmentBox.appendChild(card);
   }
+
+  results.textContent = "เลือกอุปกรณ์ ส่วนที่อยากฝึก และระดับความยาก แล้วกด “แนะนำท่า”";
 }
 
 function getSelectedValues(name) {
   return [...document.querySelectorAll(`input[name="${name}"]:checked`)]
     .map(input => input.value);
+}
+
+async function openCounter(item, plan, equipmentName) {
+  try {
+    if (!counterInstance) {
+      if (!counterLoading) {
+        counterLoading = import("./counter.js").then(module => {
+          counterInstance = module.initCounter();
+          return counterInstance;
+        });
+      }
+      await counterLoading;
+    }
+
+    counterInstance.open(item, plan, equipmentName);
+  } catch (error) {
+    console.error("โหลดระบบนับท่าไม่สำเร็จ:", error);
+    alert("โหลดระบบกล้องไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองอีกครั้ง");
+  }
 }
 
 function renderRecommendations() {
@@ -147,25 +142,30 @@ function renderRecommendations() {
   const selectedLevel =
     document.querySelector('input[name="level"]:checked')?.value;
 
-  if (!selectedGear.length || !selectedTargets.length) {
-    results.textContent = "กรุณาเลือกอุปกรณ์และส่วนที่อยากฝึกก่อนครับ";
+  if (!selectedGear.length) {
+    results.textContent = "กรุณาเลือกอุปกรณ์ก่อนครับ";
     return;
   }
 
-  if (!selectedLevel) {
-    results.textContent = "กรุณาเลือกระดับความยากก่อนครับ";
+  if (!selectedTargets.length) {
+    results.textContent = "กรุณาเลือกส่วนที่อยากฝึกก่อนครับ";
     return;
   }
 
   const plans = {
-    easy: { name: "ง่าย", sets: 2, reps: "8–10", seconds: 20, rest: 90 },
-    medium: { name: "กลาง", sets: 3, reps: "10–12", seconds: 30, rest: 60 },
-    hard: { name: "ยาก", sets: 3, reps: "12–15", seconds: 40, rest: 60 }
+    easy: { name:"ง่าย", sets:2, reps:"8–10", seconds:20, rest:90 },
+    medium: { name:"กลาง", sets:3, reps:"10–12", seconds:30, rest:60 },
+    hard: { name:"ยาก", sets:3, reps:"12–15", seconds:40, rest:60 }
   };
 
   const plan = plans[selectedLevel];
-  const gearNames = {};
 
+  if (!plan) {
+    results.textContent = "กรุณาเลือกระดับความยากก่อนครับ";
+    return;
+  }
+
+  const gearNames = {};
   Object.values(equipmentByPlace).flat().forEach(item => {
     gearNames[item.id] = item.name;
   });
@@ -192,7 +192,7 @@ function renderRecommendations() {
     title.textContent = item.name;
 
     const equipment = document.createElement("p");
-    equipment.textContent = `อุปกรณ์: ${gearNames[item.gear] || "ไม่ใช้อุปกรณ์"}`;
+    equipment.textContent = `อุปกรณ์: ${gearNames[item.gear]}`;
 
     const muscles = document.createElement("p");
     muscles.textContent = `ฝึก${item.target} · กล้ามเนื้อหลัก: ${item.muscles}`;
@@ -214,7 +214,7 @@ function renderRecommendations() {
     cameraButton.type = "button";
     cameraButton.textContent = "เริ่มนับท่านี้ด้วยกล้อง";
     cameraButton.addEventListener("click", () => {
-      counter.open(item, plan, gearNames[item.gear] || "ไม่ใช้อุปกรณ์");
+      openCounter(item, plan, gearNames[item.gear]);
     });
 
     card.append(title, equipment, muscles, dosage, video, cameraButton);
