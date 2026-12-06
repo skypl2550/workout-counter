@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ตัวช่วยนับท่าออกกำลังกาย</title>
+  <title>ตัวช่วยนับท่าและแคลอรี</title>
   <style>
     body {
       font-family: system-ui, sans-serif;
@@ -22,7 +22,8 @@
       border-radius: 12px;
       transform: scaleX(-1);
     }
-    select, button {
+    select, input, button {
+      box-sizing: border-box;
       width: 100%;
       padding: 12px;
       margin: 6px 0;
@@ -37,6 +38,22 @@
       text-align: center;
       margin: 8px;
     }
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .stat {
+      flex: 1;
+      background: white;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.4rem;
+    }
     #status {
       color: #555;
       min-height: 1.5em;
@@ -46,7 +63,7 @@
   </style>
 </head>
 <body>
-  <h1>ตัวช่วยนับท่าออกกำลังกาย</h1>
+  <h1>ตัวช่วยนับท่าและแคลอรี</h1>
 
   <label for="exercise">เลือกท่าออกกำลังกาย:</label>
   <select id="exercise">
@@ -56,14 +73,26 @@
     <option value="rope">Battle rope (นับการแกว่งโดยประมาณ)</option>
   </select>
 
+  <label for="weight">น้ำหนักตัว (กิโลกรัม):</label>
+  <input id="weight" type="number" min="20" max="300" value="60" inputmode="decimal">
+
   <button id="start">เปิดกล้องและเริ่มนับ</button>
-  <button id="stop" disabled>หยุดกล้อง</button>
+  <button id="stop" disabled>หยุดกล้องและพักเวลา</button>
 
   <video id="video" autoplay playsinline muted></video>
 
   <div class="count"><span id="count">0</span> ครั้ง</div>
-  <p id="status">เลือกท่าแล้วกดเปิดกล้อง</p>
-  <p class="note">วางมือถือให้เห็นตัวและแขนชัด ๆ วิดพื้นและซิตอัปควรถ่ายจากด้านข้าง</p>
+
+  <div class="stats">
+    <div class="stat">เวลา<strong id="time">00:00</strong></div>
+    <div class="stat">แคลอรีโดยประมาณ<strong id="calories">0</strong> kcal</div>
+  </div>
+
+  <p id="status">เลือกท่าและกรอกน้ำหนักตัว จากนั้นกดเริ่ม</p>
+  <p class="note">
+    แคลอรีเป็นค่าประมาณจากน้ำหนักและเวลาที่เปิดนับท่า ไม่ใช่ค่าที่วัดจากกล้องโดยตรง
+    วางมือถือให้เห็นตัวชัด ๆ โดยวิดพื้นและซิตอัปควรถ่ายจากด้านข้าง
+  </p>
 
   <script type="module">
     import {
@@ -73,10 +102,21 @@
 
     const video = document.querySelector("#video");
     const countEl = document.querySelector("#count");
+    const timeEl = document.querySelector("#time");
+    const caloriesEl = document.querySelector("#calories");
     const statusEl = document.querySelector("#status");
     const exerciseEl = document.querySelector("#exercise");
+    const weightEl = document.querySelector("#weight");
     const startBtn = document.querySelector("#start");
     const stopBtn = document.querySelector("#stop");
+
+    // ค่า MET โดยประมาณ แตกต่างได้ตามความเร็วและความหนัก
+    const metValues = {
+      pushup: 8,
+      situp: 3.8,
+      curl: 3.5,
+      rope: 10
+    };
 
     let stream = null;
     let landmarker = null;
@@ -88,16 +128,58 @@
     let direction = 0;
     let swingAnchor = null;
 
-    function resetCounter() {
+    let elapsedBeforeStart = 0;
+    let runStartedAt = 0;
+
+    function elapsedMs() {
+      return elapsedBeforeStart +
+        (active ? performance.now() - runStartedAt : 0);
+    }
+
+    function formatTime(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      const hours = Math.floor(minutes / 60);
+      const remainingMinutes = minutes % 60;
+
+      if (hours > 0) {
+        return `${String(hours).padStart(2, "0")}:${String(remainingMinutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      }
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function updateStats() {
+      const ms = elapsedMs();
+      const weight = Number(weightEl.value);
+      const met = metValues[exerciseEl.value] ?? 4;
+
+      timeEl.textContent = formatTime(ms);
+
+      if (Number.isFinite(weight) && weight > 0) {
+        const kcal = met * weight * (ms / 3600000);
+        caloriesEl.textContent = kcal.toFixed(1);
+      } else {
+        caloriesEl.textContent = "—";
+      }
+    }
+
+    function resetSession() {
       count = 0;
       phase = false;
       lastY = null;
       direction = 0;
       swingAnchor = null;
+      elapsedBeforeStart = 0;
+
+      if (active) runStartedAt = performance.now();
+
       countEl.textContent = "0";
+      updateStats();
     }
 
-    exerciseEl.addEventListener("change", resetCounter);
+    exerciseEl.addEventListener("change", resetSession);
+    weightEl.addEventListener("input", updateStats);
 
     function getAngle(a, b, c) {
       const ba = [a.x - b.x, a.y - b.y];
@@ -161,7 +243,8 @@
           }
         }
 
-        statusEl.textContent = `กำลังตรวจจับท่า (มุมแขนประมาณ ${Math.round(elbowAngle)}°)`;
+        statusEl.textContent =
+          `กำลังตรวจจับท่า (มุมแขนประมาณ ${Math.round(elbowAngle)}°)`;
       }
 
       if (exercise === "situp") {
@@ -181,7 +264,8 @@
           phase = false;
         }
 
-        statusEl.textContent = `กำลังตรวจจับท่า (มุมลำตัวประมาณ ${Math.round(torsoAngle)}°)`;
+        statusEl.textContent =
+          `กำลังตรวจจับท่า (มุมลำตัวประมาณ ${Math.round(torsoAngle)}°)`;
       }
 
       if (exercise === "rope") {
@@ -214,7 +298,8 @@
         }
 
         lastY = y;
-        statusEl.textContent = "กำลังนับการแกว่งจากการเคลื่อนไหวของข้อมือ";
+        statusEl.textContent =
+          "กำลังนับการแกว่งจากการเคลื่อนไหวของข้อมือ";
       }
     }
 
@@ -238,6 +323,12 @@
 
     startBtn.addEventListener("click", async () => {
       try {
+        const weight = Number(weightEl.value);
+        if (!Number.isFinite(weight) || weight < 20 || weight > 300) {
+          statusEl.textContent = "กรุณากรอกน้ำหนักระหว่าง 20–300 กิโลกรัม";
+          return;
+        }
+
         startBtn.disabled = true;
         statusEl.textContent = "กำลังเตรียมกล้องและระบบตรวจจับ…";
 
@@ -265,10 +356,12 @@
           });
         }
 
-        resetCounter();
         active = true;
+        runStartedAt = performance.now();
+        startBtn.disabled = true;
         stopBtn.disabled = false;
         statusEl.textContent = "กำลังนับ จัดตัวให้อยู่ในภาพ";
+        updateStats();
         requestAnimationFrame(processFrame);
       } catch (error) {
         console.error(error);
@@ -281,14 +374,22 @@
     });
 
     stopBtn.addEventListener("click", () => {
+      if (active) {
+        elapsedBeforeStart += performance.now() - runStartedAt;
+      }
       active = false;
+
       stream?.getTracks().forEach(track => track.stop());
       stream = null;
       video.srcObject = null;
+
       startBtn.disabled = false;
       stopBtn.disabled = true;
-      statusEl.textContent = "หยุดกล้องแล้ว";
+      statusEl.textContent = "พักแล้ว กดเริ่มอีกครั้งเพื่อทำต่อ";
+      updateStats();
     });
+
+    setInterval(updateStats, 500);
   </script>
 </body>
 </html>
