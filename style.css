@@ -48,39 +48,35 @@ select {
 }
 
 .gear-card {
-  overflow: hidden;
-  padding: 9px;
+  display: flex;
+  min-height: 92px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
   border: 2px solid #e1e5eb;
   border-radius: 12px;
+  background: #fff;
   cursor: pointer;
 }
 
-.gear-card:has(input:checked) {
+.gear-card.selected {
   border-color: #1769ff;
   background: #eef5ff;
 }
 
-.gear-picture {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  margin-bottom: 8px;
-  overflow: hidden;
-  border-radius: 8px;
-  background-color: #f3f4f6;
-  background-image: url("assets/home-equipment.jpg");
-  background-size: 400% 400%;
-  background-repeat: no-repeat;
-}
-
 .gear-icon {
   display: grid;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  margin-bottom: 8px;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
   place-items: center;
-  border-radius: 8px;
-  background: #f3f4f6;
-  font-size: 52px;
+  border-radius: 10px;
+  background: #f0f3f7;
+  font-size: 30px;
+}
+
+.gear-card input {
+  margin: 0;
 }
 
 .target-list {
