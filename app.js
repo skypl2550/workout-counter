@@ -2,22 +2,22 @@ import { initCounter } from "./counter.js";
 
 const equipmentByPlace = {
   home: [
-    { id: "situp", name: "อุปกรณ์ซิตอัป", icon: "🏋️", cell: [0, 0] },
-    { id: "battle", name: "Battle rope", icon: "〰️", cell: [1, 0] },
-    { id: "mat", name: "เสื่อโยคะ", icon: "🧘", cell: [2, 0] },
-    { id: "dumbbell", name: "ดัมเบล", icon: "🏋️", cell: [3, 0] },
-    { id: "band", name: "ยางยืดออกกำลังกาย", icon: "〰️", cell: [0, 1] },
-    { id: "jump", name: "เชือกกระโดด", icon: "⏱️", cell: [1, 1] },
-    { id: "abroller", name: "ลูกกลิ้งหน้าท้อง", icon: "🔵", cell: [2, 1] },
-    { id: "pullup", name: "บาร์โหน", icon: "🙌", cell: [3, 1] },
-    { id: "ball", name: "ลูกบอลออกกำลังกาย", icon: "⚽", cell: [0, 2] },
-    { id: "bike", name: "จักรยานอยู่กับที่", icon: "🚴", cell: [1, 2] },
-    { id: "treadmill", name: "ลู่วิ่ง", icon: "🏃", cell: [2, 2] },
-    { id: "stepper", name: "สเต็ปเปอร์", icon: "🦵", cell: [3, 2] },
-    { id: "bench", name: "ม้านั่งออกกำลังกาย", icon: "🪑", cell: [0, 3] },
-    { id: "barbell", name: "บาร์เบลและแผ่นน้ำหนัก", icon: "🏋️", cell: [1, 3] },
-    { id: "kettlebell", name: "เคตเทิลเบล", icon: "🏋️", cell: [2, 3] },
-    { id: "body", name: "ไม่ใช้อุปกรณ์", icon: "🤸", cell: [3, 3] }
+    { id: "situp", name: "อุปกรณ์ซิตอัป", icon: "🏋️" },
+    { id: "battle", name: "Battle rope", icon: "〰️" },
+    { id: "mat", name: "เสื่อโยคะ", icon: "🧘" },
+    { id: "dumbbell", name: "ดัมเบล", icon: "🏋️" },
+    { id: "band", name: "ยางยืดออกกำลังกาย", icon: "〰️" },
+    { id: "jump", name: "เชือกกระโดด", icon: "⏱️" },
+    { id: "abroller", name: "ลูกกลิ้งหน้าท้อง", icon: "🔵" },
+    { id: "pullup", name: "บาร์โหน", icon: "🙌" },
+    { id: "ball", name: "ลูกบอลออกกำลังกาย", icon: "⚽" },
+    { id: "bike", name: "จักรยานอยู่กับที่", icon: "🚴" },
+    { id: "treadmill", name: "ลู่วิ่ง", icon: "🏃" },
+    { id: "stepper", name: "สเต็ปเปอร์", icon: "🦵" },
+    { id: "bench", name: "ม้านั่งออกกำลังกาย", icon: "🪑" },
+    { id: "barbell", name: "บาร์เบลและแผ่นน้ำหนัก", icon: "🏋️" },
+    { id: "kettlebell", name: "เคตเทิลเบล", icon: "🏋️" },
+    { id: "body", name: "ไม่ใช้อุปกรณ์", icon: "🤸" }
   ],
 
   gym: [
@@ -39,11 +39,12 @@ const equipmentByPlace = {
   ]
 };
 
-// mode ใช้ "reps" สำหรับนับครั้ง และ "time" สำหรับจับเวลา
-// counter ใช้ระบุชนิดการเคลื่อนไหวที่กล้องจะตรวจจับ
+// mode: "reps" คือเน้นนับครั้ง, "time" คือจับเวลา
+// counter: ประเภทมุมข้อต่อที่ใช้ช่วยตรวจจับจำนวนครั้งจากกล้อง
 const exercises = [
   { gear:"situp", name:"ซิตอัปกับอุปกรณ์", target:"หน้าท้อง", muscles:"หน้าท้อง", mode:"reps", counter:"hip" },
   { gear:"situp", name:"ยกเข่าเข้าหาลำตัว", target:"หน้าท้อง", muscles:"หน้าท้องและสะโพก", mode:"reps", counter:"hip" },
+
   { gear:"battle", name:"แกว่ง Battle rope", target:"แขน", muscles:"ไหล่ แขน และแกนกลางลำตัว", mode:"time" },
   { gear:"battle", name:"สควอตพร้อมแกว่งเชือก", target:"ขา", muscles:"ขา ก้น และไหล่", mode:"reps", counter:"knee" },
 
@@ -66,6 +67,7 @@ const exercises = [
   { gear:"jump", name:"กระโดดเชือก", target:"ขา", muscles:"น่องและต้นขา", mode:"time" },
   { gear:"abroller", name:"กลิ้งลูกกลิ้งหน้าท้อง", target:"หน้าท้อง", muscles:"หน้าท้องและแกนกลางลำตัว", mode:"reps", counter:"elbow" },
   { gear:"pullup", name:"ดึงข้อหรือโหนบาร์", target:"หลัง", muscles:"หลังและแขน", mode:"reps", counter:"elbow" },
+
   { gear:"ball", name:"ครันช์บนลูกบอล", target:"หน้าท้อง", muscles:"หน้าท้อง", mode:"reps", counter:"hip" },
   { gear:"ball", name:"กลูตบริดจ์วางเท้าบนลูกบอล", target:"ก้น", muscles:"ก้นและต้นขาด้านหลัง", mode:"reps", counter:"hip" },
 
@@ -101,7 +103,6 @@ const exercises = [
 const placeSelect = document.querySelector("#place");
 const equipmentBox = document.querySelector("#equipment");
 const results = document.querySelector("#results");
-
 const counter = initCounter();
 
 function renderEquipment() {
@@ -112,28 +113,23 @@ function renderEquipment() {
     const card = document.createElement("label");
     card.className = "gear-card";
 
-    if (item.cell) {
-      const picture = document.createElement("div");
-      picture.className = "gear-picture";
-
-      const [column, row] = item.cell;
-      picture.style.backgroundPosition =
-        `${column * 100 / 3}% ${row * 100 / 3}%`;
-
-      card.appendChild(picture);
-    } else {
-      const icon = document.createElement("div");
-      icon.className = "gear-icon";
-      icon.textContent = item.icon;
-      card.appendChild(icon);
-    }
+    const icon = document.createElement("span");
+    icon.className = "gear-icon";
+    icon.textContent = item.icon;
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.name = "gear";
     checkbox.value = item.id;
 
-    card.append(checkbox, document.createTextNode(` ${item.name}`));
+    const name = document.createElement("span");
+    name.textContent = item.name;
+
+    checkbox.addEventListener("change", () => {
+      card.classList.toggle("selected", checkbox.checked);
+    });
+
+    card.append(icon, checkbox, name);
     equipmentBox.appendChild(card);
   }
 }
@@ -148,14 +144,15 @@ function renderRecommendations() {
 
   const selectedGear = getSelectedValues("gear");
   const selectedTargets = getSelectedValues("target");
-  const level = document.querySelector('input[name="level"]:checked')?.value;
+  const selectedLevel =
+    document.querySelector('input[name="level"]:checked')?.value;
 
   if (!selectedGear.length || !selectedTargets.length) {
     results.textContent = "กรุณาเลือกอุปกรณ์และส่วนที่อยากฝึกก่อนครับ";
     return;
   }
 
-  if (!level) {
+  if (!selectedLevel) {
     results.textContent = "กรุณาเลือกระดับความยากก่อนครับ";
     return;
   }
@@ -166,9 +163,9 @@ function renderRecommendations() {
     hard: { name: "ยาก", sets: 3, reps: "12–15", seconds: 40, rest: 60 }
   };
 
-  const plan = plans[level];
-
+  const plan = plans[selectedLevel];
   const gearNames = {};
+
   Object.values(equipmentByPlace).flat().forEach(item => {
     gearNames[item.id] = item.name;
   });
@@ -211,7 +208,7 @@ function renderRecommendations() {
       encodeURIComponent(`${item.name} วิธีทำท่าที่ถูกต้อง`);
     video.target = "_blank";
     video.rel = "noopener";
-    video.textContent = "▶ ดูวิดีโอแนะนำท่านี้";
+    video.textContent = "▶ ค้นหาวิดีโอแนะนำท่านี้";
 
     const cameraButton = document.createElement("button");
     cameraButton.type = "button";
