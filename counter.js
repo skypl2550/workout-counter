@@ -18,39 +18,47 @@ export function initCounter() {
   let animationId = null;
   let activeItem = null;
   let currentExerciseKey = "";
+
   let setNumber = 1;
   let reps = 0;
   let isLowPosition = false;
   let lastVideoTime = -1;
+
+  // เวลาทำงานสะสมทั้งรอบ และเวลาเฉพาะเซ็ตปัจจุบัน
   let totalActiveMs = 0;
   let setActiveMs = 0;
   let segmentStartedAt = null;
 
   function getAngle(a, b, c) {
-    const radians = Math.atan2(c.y - b.y, c.x - b.x)
-      - Math.atan2(a.y - b.y, a.x - b.x);
+    const radians =
+      Math.atan2(c.y - b.y, c.x - b.x) -
+      Math.atan2(a.y - b.y, a.x - b.x);
 
     let degrees = Math.abs(radians * 180 / Math.PI);
     if (degrees > 180) degrees = 360 - degrees;
     return degrees;
   }
 
+  function isVisible(point) {
+    return (point.visibility ?? 1) > 0.55;
+  }
+
   function getPoseAngle(landmarks, counterType) {
     let points;
 
     if (counterType === "knee") {
-      points = [[23, 25, 27], [24, 26, 28]]; // สะโพก-เข่า-ข้อเท้า
+      points = [[23, 25, 27], [24, 26, 28]];
     } else if (counterType === "hip") {
-      points = [[11, 23, 25], [12, 24, 26]]; // ไหล่-สะโพก-เข่า
+      points = [[11, 23, 25], [12, 24, 26]];
     } else {
-      points = [[11, 13, 15], [12, 14, 16]]; // ไหล่-ศอก-ข้อมือ
+      points = [[11, 13, 15], [12, 14, 16]];
     }
 
     for (const [a, b, c] of points) {
       if (
-        landmarks[a].visibility > 0.55 &&
-        landmarks[b].visibility > 0.55 &&
-        landmarks[c].visibility > 0.55
+        isVisible(landmarks[a]) &&
+        isVisible(landmarks[b]) &&
+        isVisible(landmarks[c])
       ) {
         return getAngle(landmarks[a], landmarks[b], landmarks[c]);
       }
@@ -90,19 +98,21 @@ export function initCounter() {
   }
 
   function updateDisplay(now = performance.now()) {
-    const weight = Number(document.querySelector("#bodyWeight").value) || 60;
+    const weight =
+      Number(document.querySelector("#bodyWeight").value) || 60;
+
     const runningMs = segmentStartedAt === null
       ? 0
       : Math.max(0, now - segmentStartedAt);
 
-    const setMs = setActiveMs + runningMs;
+    const currentSetMs = setActiveMs + runningMs;
     const workoutMs = totalActiveMs + runningMs;
 
-    // คำนวณแคลอรีโดยประมาณจากน้ำหนักและเวลาที่กำลังออกกำลังกาย
+    // ค่าประมาณจากน้ำหนักตัวและเวลาที่ออกกำลังกาย
     const met = 4.5;
     const kcal = met * 3.5 * weight / 200 * (workoutMs / 60000);
 
-    const seconds = Math.floor(setMs / 1000);
+    const seconds = Math.floor(currentSetMs / 1000);
 
     setText.textContent = setNumber;
     repText.textContent = reps;
@@ -125,16 +135,21 @@ export function initCounter() {
       const result = landmarker.detectForVideo(video, now);
       const landmarks = result.landmarks?.[0];
 
-      if (landmarks && activeItem?.counter) {
+      if (activeItem?.mode === "time") {
+        status.textContent = "กำลังจับเวลาออกกำลังกาย";
+      } else if (landmarks && activeItem?.counter) {
         const value = getPoseAngle(landmarks, activeItem.counter);
 
         if (value === null) {
           status.textContent = "ขยับให้กล้องเห็นแขน ลำตัว หรือขาชัดเจน";
         } else {
-          status.textContent = "กล้องกำลังตรวจจับท่าทาง — หันด้านข้างให้เห็นการเคลื่อนไหว";
+          status.textContent =
+            "กล้องกำลังตรวจจับท่าทาง — หันด้านข้างให้เห็นการเคลื่อนไหว";
 
-          const lowThreshold = activeItem.counter === "elbow" ? 75 : 105;
-          const highThreshold = activeItem.counter === "elbow" ? 145 : 155;
+          const lowThreshold =
+            activeItem.counter === "elbow" ? 75 : 105;
+          const highThreshold =
+            activeItem.counter === "elbow" ? 145 : 155;
 
           if (value < lowThreshold) {
             isLowPosition = true;
@@ -143,8 +158,6 @@ export function initCounter() {
             isLowPosition = false;
           }
         }
-      } else if (activeItem?.mode === "time") {
-        status.textContent = "กำลังจับเวลาออกกำลังกาย";
       } else {
         status.textContent = "ท่านี้ไม่รองรับการนับครั้งอัตโนมัติจากกล้อง";
       }
@@ -181,7 +194,7 @@ export function initCounter() {
       detectFrame();
     } catch (error) {
       status.textContent =
-        "เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง และเปิดเว็บผ่าน HTTPS";
+        "เปิดกล้องไม่ได้ กรุณาอนุญาตกล้องและเปิดเว็บผ่าน HTTPS";
       console.error(error);
     }
   }
@@ -203,6 +216,7 @@ export function initCounter() {
   function open(item, plan, equipmentName) {
     const exerciseKey = item.id || item.name;
 
+    // เก็บเวลาของท่าเดิมก่อนเปลี่ยนท่า แต่แคลอรียังคงสะสม
     commitActiveTime();
 
     if (exerciseKey !== currentExerciseKey) {
@@ -235,6 +249,7 @@ export function initCounter() {
     }
 
     commitActiveTime();
+
     setNumber++;
     reps = 0;
     setActiveMs = 0;
@@ -244,7 +259,8 @@ export function initCounter() {
       segmentStartedAt = performance.now();
       status.textContent = `เริ่มเซ็ตที่ ${setNumber}`;
     } else {
-      status.textContent = `พร้อมเริ่มเซ็ตที่ ${setNumber} กด “เริ่ม / ทำต่อ”`;
+      status.textContent =
+        `พร้อมเริ่มเซ็ตที่ ${setNumber} กด “เริ่ม / ทำต่อ”`;
     }
 
     updateDisplay();
@@ -255,7 +271,7 @@ export function initCounter() {
   });
 
   document.querySelector("#endWorkout").addEventListener("click", () => {
-    stopCamera("จบการออกกำลังกายแล้ว — แสดงยอดแคลอรีสะสมโดยประมาณ");
+    stopCamera("จบการออกกำลังกายแล้ว — แสดงแคลอรีสะสมโดยประมาณ");
   });
 
   document.querySelector("#resetWorkout").addEventListener("click", () => {
