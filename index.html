@@ -4,87 +4,340 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>วางแผนออกกำลังกาย</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      color: #202833;
+      background: #f3f5f8;
+      font-family: system-ui, sans-serif;
+    }
+    main { max-width: 900px; margin: auto; }
+    .panel {
+      margin: 14px 0;
+      padding: 18px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px #1720330d;
+    }
+    select, input, button { font: inherit; }
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccd3dd;
+      border-radius: 9px;
+      background: white;
+    }
+    .equipment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .gear-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 68px;
+      padding: 10px;
+      border: 2px solid #e1e5eb;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .gear-card.selected { border-color: #1769ff; background: #eef5ff; }
+    .gear-icon { font-size: 28px; }
+    .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+    .choices label { padding: 9px 12px; border-radius: 20px; background: #f0f3f7; }
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: 0;
+      border-radius: 9px;
+      color: white;
+      background: #1769ff;
+      cursor: pointer;
+    }
+    button.secondary { color: #1e293b; background: #e7edf5; }
+    button.danger { background: #bd2e37; }
+    .exercise-card { margin: 12px 0; padding: 14px; border-radius: 11px; background: #eef5ff; }
+    .exercise-card p { margin: 6px 0; }
+    .exercise-card a { display: inline-block; margin-top: 8px; }
+    .weight-label input {
+      display: block;
+      width: 130px;
+      margin-top: 6px;
+      padding: 8px;
+      border: 1px solid #ccd3dd;
+      border-radius: 8px;
+    }
+    #cameraVideo {
+      display: block;
+      width: 100%;
+      max-width: 480px;
+      min-height: 180px;
+      margin: 12px auto;
+      border-radius: 12px;
+      background: #111827;
+      transform: scaleX(-1);
+    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .muted { color: #596575; line-height: 1.5; }
+    [hidden] { display: none !important; }
+  </style>
 </head>
 <body>
-  <main class="page">
-    <h1>วางแผนออกกำลังกาย</h1>
+<main>
+  <h1>วางแผนออกกำลังกาย</h1>
 
-    <section class="panel">
-      <h2>1. เลือกสถานที่</h2>
-      <select id="place">
-        <option value="home">บ้าน</option>
-        <option value="gym">ฟิตเนส</option>
-      </select>
-    </section>
+  <section class="panel">
+    <h2>1. เลือกสถานที่</h2>
+    <select id="place">
+      <option value="home">บ้าน</option>
+      <option value="gym">ฟิตเนส</option>
+    </select>
+  </section>
 
-    <section class="panel">
-      <h2>2. เลือกอุปกรณ์ที่มี</h2>
-      <div id="equipment" class="equipment-grid"></div>
-    </section>
+  <section class="panel">
+    <h2>2. เลือกอุปกรณ์ที่มี</h2>
+    <div id="equipment" class="equipment-grid"></div>
+  </section>
 
-    <section class="panel">
-      <h2>3. เลือกส่วนที่อยากฝึก</h2>
-      <div class="target-list">
-        <label><input type="checkbox" name="target" value="อก"> อก</label>
-        <label><input type="checkbox" name="target" value="หลัง"> หลัง</label>
-        <label><input type="checkbox" name="target" value="ไหล่"> ไหล่</label>
-        <label><input type="checkbox" name="target" value="แขน"> แขน</label>
-        <label><input type="checkbox" name="target" value="หน้าท้อง"> หน้าท้อง</label>
-        <label><input type="checkbox" name="target" value="ก้น"> ก้น</label>
-        <label><input type="checkbox" name="target" value="ขา"> ขา</label>
-      </div>
-    </section>
+  <section class="panel">
+    <h2>3. เลือกส่วนที่อยากฝึก</h2>
+    <div class="choices">
+      <label><input type="checkbox" name="target" value="อก"> อก</label>
+      <label><input type="checkbox" name="target" value="หลัง"> หลัง</label>
+      <label><input type="checkbox" name="target" value="ไหล่"> ไหล่</label>
+      <label><input type="checkbox" name="target" value="แขน"> แขน</label>
+      <label><input type="checkbox" name="target" value="หน้าท้อง"> หน้าท้อง</label>
+      <label><input type="checkbox" name="target" value="ก้น"> ก้น</label>
+      <label><input type="checkbox" name="target" value="ขา"> ขา</label>
+    </div>
+  </section>
 
-    <section class="panel">
-      <h2>4. เลือกระดับความยาก</h2>
-      <div class="target-list">
-        <label><input type="radio" name="level" value="easy" checked> ง่าย</label>
-        <label><input type="radio" name="level" value="medium"> กลาง</label>
-        <label><input type="radio" name="level" value="hard"> ยาก</label>
-      </div>
-      <button id="recommend" type="button">แนะนำท่า</button>
-    </section>
+  <section class="panel">
+    <h2>4. เลือกระดับความยาก</h2>
+    <div class="choices">
+      <label><input type="radio" name="level" value="easy" checked> ง่าย</label>
+      <label><input type="radio" name="level" value="medium"> กลาง</label>
+      <label><input type="radio" name="level" value="hard"> ยาก</label>
+    </div>
+    <button id="recommend" type="button">แนะนำท่า</button>
+  </section>
 
-    <section class="panel">
-      <h2>5. ท่าที่แนะนำ</h2>
-      <div id="results" class="muted">
-        เลือกอุปกรณ์ ส่วนที่อยากฝึก และระดับความยาก แล้วกด “แนะนำท่า”
-      </div>
-    </section>
+  <section class="panel">
+    <h2>5. ท่าที่แนะนำ</h2>
+    <div id="results" class="muted">เลือกอุปกรณ์และส่วนที่อยากฝึก แล้วกด “แนะนำท่า”</div>
+  </section>
 
-    <section id="counterPanel" class="panel" hidden>
-      <h2>ตัวนับท่าออกกำลังกาย</h2>
-      <p id="counterExercise"></p>
+  <section id="counterPanel" class="panel" hidden>
+    <h2>ตัวนับท่าออกกำลังกาย</h2>
+    <p id="counterExercise"></p>
+    <label class="weight-label">
+      น้ำหนักตัว (กก.)
+      <input id="bodyWeight" type="number" min="20" max="300" value="60">
+    </label>
+    <p id="cameraStatus">เลือกท่าจากรายการ แล้วเริ่มนับด้วยกล้อง</p>
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <div class="stats">
+      <p>เซ็ตที่: <strong id="setNumber">1</strong></p>
+      <p>จำนวนครั้งในเซ็ตนี้: <strong id="repCount">0</strong></p>
+      <p>เวลาในเซ็ตนี้: <strong id="elapsedTime">0:00</strong></p>
+      <p>แคลอรีสะสมโดยประมาณ: <strong id="calories">0.0</strong> kcal</p>
+    </div>
+    <button id="startCamera" type="button">เริ่ม / ทำต่อ</button>
+    <button id="nextSet" class="secondary" type="button">จบเซ็ตและเริ่มเซ็ตถัดไป</button>
+    <button id="stopCamera" class="secondary" type="button">หยุดชั่วคราว</button>
+    <button id="endWorkout" class="secondary" type="button">จบการออกกำลังกาย</button>
+    <button id="resetWorkout" class="danger" type="button">เริ่มรอบใหม่และรีเซ็ตแคลอรี</button>
+    <p class="muted">กล้องต้องได้รับอนุญาต จำนวนครั้งและแคลอรีเป็นค่าประมาณ</p>
+  </section>
+</main>
 
-      <label class="weight-label">
-        น้ำหนักตัว (กก.)
-        <input id="bodyWeight" type="number" min="20" max="300" value="60">
-      </label>
+<script>
+const gearLists = {
+  home: [
+    ["situp","อุปกรณ์ซิตอัป","🏋️"], ["battle","Battle rope","〰️"],
+    ["mat","เสื่อโยคะ","🧘"], ["dumbbell","ดัมเบล","🏋️"],
+    ["band","ยางยืดออกกำลังกาย","〰️"], ["jump","เชือกกระโดด","⏱️"],
+    ["abroller","ลูกกลิ้งหน้าท้อง","🔵"], ["pullup","บาร์โหน","🙌"],
+    ["ball","ลูกบอลออกกำลังกาย","⚽"], ["bike","จักรยานอยู่กับที่","🚴"],
+    ["treadmill","ลู่วิ่ง","🏃"], ["stepper","สเต็ปเปอร์","🦵"],
+    ["bench","ม้านั่งออกกำลังกาย","🪑"], ["barbell","บาร์เบล","🏋️"],
+    ["kettlebell","เคตเทิลเบล","🏋️"], ["body","ไม่ใช้อุปกรณ์","🤸"]
+  ],
+  gym: [
+    ["dumbbell","ดัมเบล","🏋️"], ["barbell","บาร์เบล","🏋️"],
+    ["bench","ม้านั่งออกกำลังกาย","🪑"], ["cable","เครื่องเคเบิล","🔩"],
+    ["lat","เครื่องดึงหลัง","💪"], ["chest","เครื่องดันอก","🏋️"],
+    ["legpress","เครื่องเลกเพรส","🦵"], ["legcurl","เครื่องบริหารขา","🦵"],
+    ["smith","เครื่องสมิท","🏋️"], ["pullup","บาร์โหน","🙌"],
+    ["kettlebell","เคตเทิลเบล","🏋️"], ["battle","Battle rope","〰️"],
+    ["mat","เสื่อออกกำลังกาย","🧘"], ["bike","จักรยานออกกำลังกาย","🚴"],
+    ["treadmill","ลู่วิ่ง","🏃"]
+  ]
+};
 
-      <p id="cameraStatus">เลือกท่าจากรายการ แล้วกดปุ่มเริ่มนับด้วยกล้อง</p>
-      <video id="cameraVideo" autoplay playsinline muted></video>
+const exercises = [
+  ["situp","ซิตอัปกับอุปกรณ์","หน้าท้อง","reps","hip"],
+  ["battle","แกว่ง Battle rope","แขน","time"],
+  ["battle","สควอตพร้อมแกว่งเชือก","ขา","reps","knee"],
+  ["mat","แพลงก์บนเสื่อ","หน้าท้อง","time"],
+  ["mat","กลูตบริดจ์บนเสื่อ","ก้น","reps","hip"],
+  ["dumbbell","ดัมเบลฟลอร์เพรส","อก","reps","elbow"],
+  ["dumbbell","ดัมเบลโรว์","หลัง","reps","elbow"],
+  ["dumbbell","ดัมเบลโอเวอร์เฮดเพรส","ไหล่","reps","elbow"],
+  ["dumbbell","ดัมเบลเคิร์ล","แขน","reps","elbow"],
+  ["dumbbell","ดัมเบลสควอต","ขา","reps","knee"],
+  ["band","ยางยืดดันอก","อก","reps","elbow"],
+  ["band","ยางยืดโรว์","หลัง","reps","elbow"],
+  ["jump","กระโดดเชือก","ขา","time"],
+  ["abroller","กลิ้งลูกกลิ้งหน้าท้อง","หน้าท้อง","reps","elbow"],
+  ["pullup","ดึงข้อหรือโหนบาร์","หลัง","reps","elbow"],
+  ["bike","ปั่นจักรยานอยู่กับที่","ขา","time"],
+  ["treadmill","เดินหรือวิ่งบนลู่วิ่ง","ขา","time"],
+  ["stepper","ก้าวขึ้นสเต็ปเปอร์","ขา","time"],
+  ["bench","ดัมเบลเบนช์เพรส","อก","reps","elbow"],
+  ["barbell","บาร์เบลสควอต","ขา","reps","knee"],
+  ["kettlebell","เคตเทิลเบลสควอต","ขา","reps","knee"],
+  ["cable","เคเบิลโรว์","หลัง","reps","elbow"],
+  ["lat","Lat pulldown","หลัง","reps","elbow"],
+  ["chest","เครื่องดันอก","อก","reps","elbow"],
+  ["legpress","เลกเพรส","ขา","reps","knee"],
+  ["legcurl","เลกเคิร์ล","ขา","reps","knee"],
+  ["smith","สมิทแมชชีนสควอต","ขา","reps","knee"],
+  ["body","วิดพื้น","อก","reps","elbow"],
+  ["body","แพลงก์","หน้าท้อง","time"],
+  ["body","กลูตบริดจ์","ก้น","reps","hip"],
+  ["body","สควอตน้ำหนักตัว","ขา","reps","knee"]
+];
 
-      <div class="counter-stats">
-        <p>เซ็ตที่: <strong id="setNumber">1</strong></p>
-        <p>จำนวนครั้งในเซ็ตนี้: <strong id="repCount">0</strong></p>
-        <p>เวลาในเซ็ตนี้: <strong id="elapsedTime">0:00</strong></p>
-        <p>แคลอรีสะสมโดยประมาณ: <strong id="calories">0.0</strong> kcal</p>
-      </div>
+const place = document.querySelector("#place");
+const equipment = document.querySelector("#equipment");
+const results = document.querySelector("#results");
+let counter = null;
+let counterLoading = null;
 
-      <div class="counter-buttons">
-        <button id="startCamera" type="button">เริ่ม / ทำต่อ</button>
-        <button id="nextSet" class="secondary" type="button">จบเซ็ตและเริ่มเซ็ตถัดไป</button>
-        <button id="stopCamera" class="secondary" type="button">หยุดชั่วคราว</button>
-        <button id="endWorkout" class="secondary" type="button">จบการออกกำลังกาย</button>
-        <button id="resetWorkout" class="danger" type="button">เริ่มรอบใหม่และรีเซ็ตแคลอรี</button>
-      </div>
+function renderEquipment() {
+  equipment.replaceChildren();
 
-      <p class="muted">
-        ต้องอนุญาตให้เว็บใช้กล้องและเปิดผ่าน HTTPS จำนวนครั้งจากกล้องและแคลอรีเป็นค่าประมาณ
-      </p>
-    </section>
-  </main>
+  for (const [id, name, emoji] of gearLists[place.value]) {
+    const label = document.createElement("label");
+    label.className = "gear-card";
+
+    const icon = document.createElement("span");
+    icon.className = "gear-icon";
+    icon.textContent = emoji;
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "gear";
+    input.value = id;
+    input.addEventListener("change", () => {
+      label.classList.toggle("selected", input.checked);
+    });
+
+    const text = document.createElement("span");
+    text.textContent = name;
+
+    label.append(icon, input, text);
+    equipment.appendChild(label);
+  }
+}
+
+function selected(name) {
+  return [...document.querySelectorAll(`input[name="${name}"]:checked`)]
+    .map(input => input.value);
+}
+
+document.querySelector("#recommend").addEventListener("click", () => {
+  results.replaceChildren();
+
+  const chosenGear = selected("gear");
+  const chosenTargets = selected("target");
+  const level = document.querySelector('input[name="level"]:checked').value;
+
+  if (!chosenGear.length || !chosenTargets.length) {
+    results.textContent = "กรุณาเลือกอุปกรณ์และส่วนที่อยากฝึกก่อนครับ";
+    return;
+  }
+
+  const plans = {
+    easy: { name:"ง่าย", sets:2, reps:"8–10", seconds:20, rest:90 },
+    medium: { name:"กลาง", sets:3, reps:"10–12", seconds:30, rest:60 },
+    hard: { name:"ยาก", sets:3, reps:"12–15", seconds:40, rest:60 }
+  };
+  const plan = plans[level];
+
+  const names = {};
+  Object.values(gearLists).flat().forEach(item => names[item[0]] = item[1]);
+
+  const matches = exercises.filter(item =>
+    chosenGear.includes(item[0]) && chosenTargets.includes(item[2])
+  );
+
+  if (!matches.length) {
+    results.textContent = "ไม่พบท่าที่ตรงกับตัวเลือก ลองเลือกอุปกรณ์หรือส่วนอื่นเพิ่มครับ";
+    return;
+  }
+
+  const intro = document.createElement("p");
+  intro.textContent = `ท่าที่แนะนำสำหรับระดับ${plan.name}:`;
+  results.appendChild(intro);
+
+  for (const item of matches) {
+    const [gear, name, target, mode, counterType] = item;
+    const card = document.createElement("article");
+    card.className = "exercise-card";
+
+    const title = document.createElement("strong");
+    title.textContent = name;
+
+    const detail = document.createElement("p");
+    detail.textContent = `อุปกรณ์: ${names[gear]} · ฝึก${target}`;
+
+    const dosage = document.createElement("p");
+    dosage.textContent = mode === "time"
+      ? `${plan.sets} เซต · เซตละ ${plan.seconds} วินาที · พัก ${plan.rest} วินาที`
+      : `${plan.sets} เซต · เซตละ ${plan.reps} ครั้ง · พัก ${plan.rest} วินาที`;
+
+    const video = document.createElement("a");
+    video.href = "https://www.youtube.com/results?search_query=" +
+      encodeURIComponent(name + " วิธีทำ");
+    video.target = "_blank";
+    video.rel = "noopener";
+    video.textContent = "ค้นหาวิดีโอสาธิตบน YouTube";
+
+    const start = document.createElement("button");
+    start.type = "button";
+    start.textContent = "เริ่มนับท่านี้ด้วยกล้อง";
+    start.addEventListener("click", async () => {
+      try {
+        if (!counter) {
+          counterLoading ||= import("./counter.js").then(module => {
+            counter = module.initCounter();
+          });
+          await counterLoading;
+        }
+        counter.open(
+          { id: name, name, mode, counter: counterType },
+          plan,
+          names[gear]
+        );
+      } catch (error) {
+        console.error(error);
+        alert("โหลดระบบกล้องไม่สำเร็จ ตรวจว่ามีไฟล์ counter.js ใน repository");
+      }
+    });
+
+    card.append(title, detail, dosage, video, start);
+    results.appendChild(card);
+  }
+});
+
+place.addEventListener("change", renderEquipment);
+renderEquipment();
+</script>
 </body>
 </html>
